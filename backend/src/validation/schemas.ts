@@ -80,3 +80,15 @@ export const eventSearchSchema = z
   .refine((q) => q.from === undefined || q.to === undefined || q.from <= q.to, {
     error: 'from cannot be after to',
   });
+
+export const updateEventSchema = newEventSchema.partial().refine(
+  (patch) => Object.values(patch).some((value) => value !== undefined),
+  { error: 'Provide at least one field to update' },
+);
+
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+export const idSchema = z.coerce
+  .number('id must be a positive whole number')
+  .int('id must be a positive whole number')
+  .positive('id must be a positive whole number');

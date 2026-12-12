@@ -37,6 +37,32 @@ export class EventRepository {
     return { id: Number(result.lastInsertRowid), ...event };
   }
 
+  /** Applies only the fields present in `patch`. Returns the stored event, or undefined if missing. */
+  update(id: number, patch: Partial<NewEvent>): Event | undefined {
+    const columns: Record<keyof NewEvent, string> = {
+      code: 'code',
+      name: 'name',
+      venue: 'venue',
+      category: 'category',
+      startsAt: 'starts_at',
+      price: 'price',
+      seatsAvailable: 'seats_available',
+    };
+    const assignments: string[] = [];
+    const params: Record<string, string | number> = { id };
+    for (const [field, column] of Object.entries(columns) as [keyof NewEvent, string][]) {
+      const value = patch[field];
+      if (value !== undefined) {
+        assignments.push(`${column} = @${field}`);
+        params[field] = value;
+      }
+    }
+    if (assignments.length > 0) {
+      this.db.prepare(`UPDATE events SET ${assignments.join(', ')} WHERE id = @id`).run(params);
+    }
+    return this.findById(id);
+  }
+
   findById(id: number): Event | undefined {
     const row = this.db.prepare('SELECT * FROM events WHERE id = ?').get(id) as EventRow | undefined;
     return row && toEvent(row);

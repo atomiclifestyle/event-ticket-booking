@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --color-ink-950: #0a0a12;
+  --color-ink-900: #11111d;
+  --color-ink-800: #1a1a2b;
+  --color-ink-700: #26263c;
+  --color-ink-500: #6b6b8a;
+  --color-ink-300: #b4b4cc;
+  --color-ink-100: #ececf6;
+  --color-ticket: #ffb43b;
+  --color-ticket-dark: #e8961a;
+  --color-pulse: #ff4d8d;
+  --color-mint: #3ddc97;
+}
+
+html { color-scheme: dark; }
+body {
+  @apply bg-ink-950 text-ink-100 font-sans antialiased min-h-screen;
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(255 77 141 / 0.14), transparent 60%),
+    radial-gradient(50rem 28rem at -10% 0%, rgb(255 180 59 / 0.10), transparent 60%);
+  background-attachment: fixed;
+}
+
+.font-display { font-family: var(--font-display); }
+
+/* Ticket-stub look: circular notches punched out of the left/right edge at the perforation. */
+.ticket {
+  --notch: 11px;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 var(--cut, 62%), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--cut, 62%), #0000 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--cut, 62%), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--cut, 62%), #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+:focus-visible { outline: 2px solid var(--color-ticket); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.35s ease-out both; }

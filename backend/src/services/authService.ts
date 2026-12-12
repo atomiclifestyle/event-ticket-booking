@@ -1,8 +1,8 @@
 import bcrypt from 'bcryptjs';
 import type { User } from '../domain/types.js';
-import { ConflictError } from '../errors.js';
+import { ConflictError, UnauthorizedError } from '../errors.js';
 import type { UserRepository } from '../repositories/userRepository.js';
-import type { RegisterInput } from '../validation/schemas.js';
+import type { LoginInput, RegisterInput } from '../validation/schemas.js';
 import type { TokenService } from './tokenService.js';
 
 export interface AuthResult {
@@ -29,6 +29,17 @@ export class AuthService {
       passwordHash,
       role: 'user',
     });
+    return { token: this.tokens.issue(user), user };
+  }
+
+  /** Same error for unknown email and wrong password so accounts cannot be enumerated. */
+  async login(input: LoginInput): Promise<AuthResult> {
+    const found = this.users.findByEmail(input.email);
+    const matches = found ? await bcrypt.compare(input.password, found.passwordHash) : false;
+    if (!found || !matches) {
+      throw new UnauthorizedError('Invalid email or password');
+    }
+    const { passwordHash: _omit, ...user } = found;
     return { token: this.tokens.issue(user), user };
   }
 }

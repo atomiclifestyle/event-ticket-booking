@@ -83,3 +83,28 @@ export function eventPayload(overrides: Record<string, unknown> = {}) {
     ...overrides,
   };
 }
+
+/** Creates an event through the admin API and returns the created event. */
+export async function createEvent(
+  ctx: TestContext,
+  adminToken: string,
+  overrides: Record<string, unknown> = {},
+) {
+  const res = await request(ctx.app)
+    .post('/api/events')
+    .set(bearer(adminToken))
+    .send(eventPayload(overrides));
+  if (res.status !== 201) {
+    throw new Error(`createEvent failed: ${res.status} ${JSON.stringify(res.body)}`);
+  }
+  return res.body as {
+    id: number;
+    code: string;
+    name: string;
+    venue: string;
+    category: string;
+    startsAt: string;
+    price: number;
+    seatsAvailable: number;
+  };
+}

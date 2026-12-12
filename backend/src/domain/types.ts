@@ -26,3 +26,16 @@ export interface Event {
 }
 
 export type NewEvent = Omit<Event, 'id'>;
+
+/** Optional criteria for searching upcoming events. All provided criteria must match. */
+export interface EventSearchFilter {
+  name?: string;
+  venue?: string;
+  category?: string;
+  /** Inclusive lower bound on startsAt (ISO-8601 UTC). */
+  from?: string;
+  /** Inclusive upper bound on startsAt (ISO-8601 UTC). */
+  to?: string;
+  minPrice?: number;
+  maxPrice?: number;
+}

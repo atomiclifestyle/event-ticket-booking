@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { EventService } from '../services/eventService.js';
 import type { TokenService } from '../services/tokenService.js';
-import { newEventSchema } from '../validation/schemas.js';
+import { eventSearchSchema, newEventSchema } from '../validation/schemas.js';
 import { authenticate, requireAdmin } from './authMiddleware.js';
 import { parseOrThrow } from './validate.js';
 
@@ -16,6 +16,11 @@ export function eventRoutes(events: EventService, tokens: TokenService): Router 
 
   router.get('/', (_req, res) => {
     res.json(events.listUpcoming());
+  });
+
+  // Registered before any "/:id" route so "search" is not read as an id.
+  router.get('/search', (req, res) => {
+    res.json(events.search(parseOrThrow(eventSearchSchema, req.query)));
   });
 
   return router;

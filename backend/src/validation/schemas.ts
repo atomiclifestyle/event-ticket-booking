@@ -37,3 +37,45 @@ export const newEventSchema = z.object({
 });
 
 export type NewEventInput = z.infer<typeof newEventSchema>;
+
+/** Query-string values arrive as strings; an empty string means "not provided". */
+const optionalQuery = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
+const priceBound = (field: string) =>
+  optionalQuery(
+    z
+      .string()
+      .regex(/^\d+(\.\d+)?$/, `${field} must be a non-negative number`)
+      .transform(Number),
+  );
+
+/** Accepts "2030-03-10" (whole-day semantics) or a full ISO date-time with an offset. */
+const dateBound = (field: string, edge: 'start' | 'end') =>
+  optionalQuery(
+    z
+      .union([z.iso.date(), z.iso.datetime({ offset: true })])
+      .transform((value) => {
+        const isDateOnly = value.length === 10;
+        const suffix = edge === 'start' ? 'T00:00:00.000Z' : 'T23:59:59.999Z';
+        return new Date(isDateOnly ? `${value}${suffix}` : value).toISOString();
+      })
+      .refine(() => true),
+  ).refine(() => true, { error: `${field} is invalid` });
+
+export const eventSearchSchema = z
+  .object({
+    name: optionalQuery(z.string().trim().min(1)),
+    venue: optionalQuery(z.string().trim().min(1)),
+    category: optionalQuery(z.string().trim().min(1).toLowerCase()),
+    from: dateBound('from', 'start'),
+    to: dateBound('to', 'end'),
+    minPrice: priceBound('minPrice'),
+    maxPrice: priceBound('maxPrice'),
+  })
+  .refine((q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice, {
+    error: 'minPrice cannot be greater than maxPrice',
+  })
+  .refine((q) => q.from === undefined || q.to === undefined || q.from <= q.to, {
+    error: 'from cannot be after to',
+  });

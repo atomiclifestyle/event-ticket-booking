@@ -1,5 +1,5 @@
 import type { Clock } from '../clock.js';
-import type { Event } from '../domain/types.js';
+import type { Event, EventSearchFilter } from '../domain/types.js';
 import { ConflictError } from '../errors.js';
 import type { EventRepository } from '../repositories/eventRepository.js';
 import type { NewEventInput } from '../validation/schemas.js';
@@ -19,5 +19,9 @@ export class EventService {
 
   listUpcoming(): Event[] {
     return this.events.findUpcoming(this.clock.now().toISOString());
+  }
+
+  search(filter: EventSearchFilter): Event[] {
+    return this.events.search(filter, this.clock.now().toISOString());
   }
 }

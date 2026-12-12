@@ -1,5 +1,5 @@
 import type { Database } from 'better-sqlite3';
-import type { Event, NewEvent } from '../domain/types.js';
+import type { Event, EventSearchFilter, NewEvent } from '../domain/types.js';
 
 interface EventRow {
   id: number;
@@ -52,6 +52,48 @@ export class EventRepository {
     const rows = this.db
       .prepare('SELECT * FROM events WHERE starts_at > ? ORDER BY starts_at ASC, id ASC')
       .all(nowIso) as EventRow[];
+    return rows.map(toEvent);
+  }
+
+  /** Upcoming events matching every provided criterion, soonest first. */
+  search(filter: EventSearchFilter, nowIso: string): Event[] {
+    const conditions = ['starts_at > @now'];
+    const params: Record<string, string | number> = { now: nowIso };
+    // LIKE wildcards in user input are escaped so "%" or "_" match literally.
+    const contains = (value: string) => `%${value.replace(/[\\%_]/g, '\\$&')}%`;
+
+    if (filter.name !== undefined) {
+      conditions.push("name LIKE @name ESCAPE '\\'");
+      params.name = contains(filter.name);
+    }
+    if (filter.venue !== undefined) {
+      conditions.push("venue LIKE @venue ESCAPE '\\'");
+      params.venue = contains(filter.venue);
+    }
+    if (filter.category !== undefined) {
+      conditions.push('category = @category');
+      params.category = filter.category;
+    }
+    if (filter.from !== undefined) {
+      conditions.push('starts_at >= @from');
+      params.from = filter.from;
+    }
+    if (filter.to !== undefined) {
+      conditions.push('starts_at <= @to');
+      params.to = filter.to;
+    }
+    if (filter.minPrice !== undefined) {
+      conditions.push('price >= @minPrice');
+      params.minPrice = filter.minPrice;
+    }
+    if (filter.maxPrice !== undefined) {
+      conditions.push('price <= @maxPrice');
+      params.maxPrice = filter.maxPrice;
+    }
+
+    const rows = this.db
+      .prepare(`SELECT * FROM events WHERE ${conditions.join(' AND ')} ORDER BY starts_at ASC, id ASC`)
+      .all(params) as EventRow[];
     return rows.map(toEvent);
   }
 }

@@ -85,4 +85,11 @@ export class BookingRepository {
       .prepare("UPDATE bookings SET status = 'cancelled', cancelled_at = ? WHERE id = ?")
       .run(cancelledAtIso, id);
   }
+
+  countConfirmedForEvent(eventId: number): number {
+    const row = this.db
+      .prepare("SELECT COUNT(*) AS n FROM bookings WHERE event_id = ? AND status = 'confirmed'")
+      .get(eventId) as { n: number };
+    return row.n;
+  }
 }

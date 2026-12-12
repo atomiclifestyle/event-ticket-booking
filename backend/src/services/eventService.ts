@@ -1,12 +1,14 @@
 import type { Clock } from '../clock.js';
 import type { Event, EventSearchFilter } from '../domain/types.js';
 import { ConflictError, NotFoundError } from '../errors.js';
+import type { BookingRepository } from '../repositories/bookingRepository.js';
 import type { EventRepository } from '../repositories/eventRepository.js';
 import type { NewEventInput, UpdateEventInput } from '../validation/schemas.js';
 
 export class EventService {
   constructor(
     private readonly events: EventRepository,
+    private readonly bookings: BookingRepository,
     private readonly clock: Clock,
   ) {}
 
@@ -37,7 +39,11 @@ export class EventService {
     return this.events.findById(id) as Event;
   }
 
+  /** Events with confirmed bookings cannot be deleted; customers must be refunded/cancelled first. */
   delete(id: number): void {
+    if (this.bookings.countConfirmedForEvent(id) > 0) {
+      throw new ConflictError('Cannot delete an event that has confirmed bookings');
+    }
     if (!this.events.delete(id)) {
       throw new NotFoundError('Event not found');
     }

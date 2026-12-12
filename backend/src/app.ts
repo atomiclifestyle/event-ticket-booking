@@ -2,6 +2,7 @@ import type { Database } from 'better-sqlite3';
 import cors from 'cors';
 import express from 'express';
 import type { Clock } from './clock.js';
+import { NotFoundError } from './errors.js';
 import { systemClock } from './clock.js';
 import { authRoutes } from './http/authRoutes.js';
 import { errorHandler } from './http/errorHandler.js';
@@ -33,15 +34,20 @@ export function createApp({ db, jwtSecret, clock = systemClock, bcryptRounds }: 
   const tokens = new TokenService(jwtSecret);
   const auth = new AuthService(users, tokens, bcryptRounds);
   const eventRepository = new EventRepository(db);
-  const events = new EventService(eventRepository, clock);
-  const bookings = new BookingService(eventRepository, new BookingRepository(db), clock, sqliteTransaction(db));
+  const bookingRepository = new BookingRepository(db);
+  const events = new EventService(eventRepository, bookingRepository, clock);
+  const bookings = new BookingService(eventRepository, bookingRepository, clock, sqliteTransaction(db));
 
   const app = express();
   app.use(cors());
   app.use(express.json());
+  app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
   app.use('/api/auth', authRoutes(auth));
   app.use('/api/events', eventRoutes(events, tokens));
   app.use('/api', bookingRoutes(bookings, tokens));
+  app.use((_req, _res, next) => next(new NotFoundError('Route not found')));
   app.use(errorHandler);
   return app;
 }

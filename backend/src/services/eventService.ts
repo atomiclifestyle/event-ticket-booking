@@ -17,8 +17,9 @@ export class EventService {
     return this.events.create(input);
   }
 
+  /** Listing is just a search with no criteria: upcoming events, soonest first. */
   listUpcoming(): Event[] {
-    return this.events.findUpcoming(this.clock.now().toISOString());
+    return this.search({});
   }
 
   search(filter: EventSearchFilter): Event[] {

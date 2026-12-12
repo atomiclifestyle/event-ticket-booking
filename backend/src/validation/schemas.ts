@@ -54,14 +54,15 @@ const priceBound = (field: string) =>
 const dateBound = (field: string, edge: 'start' | 'end') =>
   optionalQuery(
     z
-      .union([z.iso.date(), z.iso.datetime({ offset: true })])
+      .union([z.iso.date(), z.iso.datetime({ offset: true })], {
+        error: `${field} must be a date (YYYY-MM-DD) or an ISO-8601 date-time`,
+      })
       .transform((value) => {
         const isDateOnly = value.length === 10;
-        const suffix = edge === 'start' ? 'T00:00:00.000Z' : 'T23:59:59.999Z';
-        return new Date(isDateOnly ? `${value}${suffix}` : value).toISOString();
-      })
-      .refine(() => true),
-  ).refine(() => true, { error: `${field} is invalid` });
+        const dayEdge = edge === 'start' ? 'T00:00:00.000Z' : 'T23:59:59.999Z';
+        return new Date(isDateOnly ? `${value}${dayEdge}` : value).toISOString();
+      }),
+  );
 
 export const eventSearchSchema = z
   .object({

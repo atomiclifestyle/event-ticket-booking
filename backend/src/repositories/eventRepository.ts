@@ -63,6 +63,17 @@ export class EventRepository {
     return this.findById(id);
   }
 
+  /**
+   * Atomically takes `count` seats. The WHERE clause makes the check-and-decrement a
+   * single statement, so concurrent requests can never oversell.
+   */
+  reserveSeats(id: number, count: number): boolean {
+    const result = this.db
+      .prepare('UPDATE events SET seats_available = seats_available - ? WHERE id = ? AND seats_available >= ?')
+      .run(count, id, count);
+    return result.changes > 0;
+  }
+
   /** Returns true when a row was removed. */
   delete(id: number): boolean {
     return this.db.prepare('DELETE FROM events WHERE id = ?').run(id).changes > 0;

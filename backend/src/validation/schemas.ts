@@ -92,3 +92,10 @@ export const idSchema = z.coerce
   .number('id must be a positive whole number')
   .int('id must be a positive whole number')
   .positive('id must be a positive whole number');
+
+export const bookTicketsSchema = z.object({
+  tickets: z
+    .number('tickets must be a whole number of at least 1')
+    .int('tickets must be a whole number of at least 1')
+    .min(1, 'tickets must be a whole number of at least 1'),
+});

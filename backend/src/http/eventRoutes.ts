@@ -29,5 +29,10 @@ export function eventRoutes(events: EventService, tokens: TokenService): Router 
     res.json(events.update(id, patch));
   });
 
+  router.delete('/:id', requireAdmin, (req, res) => {
+    events.delete(parseOrThrow(idSchema, req.params.id));
+    res.status(204).end();
+  });
+
   return router;
 }

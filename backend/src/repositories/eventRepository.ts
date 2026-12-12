@@ -63,6 +63,11 @@ export class EventRepository {
     return this.findById(id);
   }
 
+  /** Returns true when a row was removed. */
+  delete(id: number): boolean {
+    return this.db.prepare('DELETE FROM events WHERE id = ?').run(id).changes > 0;
+  }
+
   findById(id: number): Event | undefined {
     const row = this.db.prepare('SELECT * FROM events WHERE id = ?').get(id) as EventRow | undefined;
     return row && toEvent(row);

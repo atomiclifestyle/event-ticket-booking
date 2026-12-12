@@ -30,6 +30,12 @@ export class EventService {
     return this.events.update(id, patch) as Event;
   }
 
+  delete(id: number): void {
+    if (!this.events.delete(id)) {
+      throw new NotFoundError('Event not found');
+    }
+  }
+
   /** Listing is just a search with no criteria: upcoming events, soonest first. */
   listUpcoming(): Event[] {
     return this.search({});

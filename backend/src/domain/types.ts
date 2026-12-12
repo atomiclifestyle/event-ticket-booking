@@ -52,7 +52,8 @@ export interface BookingEventSummary {
   startsAt: string;
 }
 
-export interface Booking {
+/** A booking exactly as stored, joined with a summary of its event. */
+export interface BookingRecord {
   id: number;
   userId: number;
   eventId: number;
@@ -65,4 +66,10 @@ export interface Booking {
   status: BookingStatus;
   cancelledAt: string | null;
   event: BookingEventSummary;
+}
+
+/** A booking as exposed by the API. */
+export interface Booking extends BookingRecord {
+  /** True when the booking is confirmed and its event has not started yet. */
+  cancellable: boolean;
 }

@@ -1,8 +1,8 @@
 import type { Clock } from '../clock.js';
 import type { Transaction } from '../db/transaction.js';
 import { roundMoney } from '../domain/money.js';
-import type { Booking } from '../domain/types.js';
-import { ConflictError, NotFoundError } from '../errors.js';
+import type { Booking, BookingRecord } from '../domain/types.js';
+import { ConflictError, ForbiddenError, NotFoundError } from '../errors.js';
 import type { BookingRepository } from '../repositories/bookingRepository.js';
 import type { EventRepository } from '../repositories/eventRepository.js';
 
@@ -32,7 +32,7 @@ export class BookingService {
         const seats = event.seatsAvailable;
         throw new ConflictError(`Only ${seats} ${seats === 1 ? 'seat' : 'seats'} available`);
       }
-      return this.bookings.create({
+      const record = this.bookings.create({
         userId,
         eventId: event.id,
         tickets,
@@ -40,6 +40,42 @@ export class BookingService {
         totalPrice: roundMoney(event.price * tickets),
         bookedAt: now.toISOString(),
       });
+      return this.present(record, now);
     });
+  }
+
+  listForUser(userId: number): Booking[] {
+    const now = this.clock.now();
+    return this.bookings.findByUser(userId).map((record) => this.present(record, now));
+  }
+
+  /** Only the owner may cancel, only once, and only before the event starts. */
+  cancel(userId: number, bookingId: number): Booking {
+    return this.inTransaction(() => {
+      const booking = this.bookings.findById(bookingId);
+      if (!booking) {
+        throw new NotFoundError('Booking not found');
+      }
+      if (booking.userId !== userId) {
+        throw new ForbiddenError('You can only cancel your own bookings');
+      }
+      if (booking.status === 'cancelled') {
+        throw new ConflictError('This booking is already cancelled');
+      }
+      const now = this.clock.now();
+      if (new Date(booking.event.startsAt) <= now) {
+        throw new ConflictError('This event has already started, so the booking can no longer be cancelled');
+      }
+      this.bookings.markCancelled(booking.id, now.toISOString());
+      this.events.addSeats(booking.eventId, booking.tickets);
+      return this.present(this.bookings.findById(booking.id) as BookingRecord, now);
+    });
+  }
+
+  private present(record: BookingRecord, now: Date): Booking {
+    return {
+      ...record,
+      cancellable: record.status === 'confirmed' && new Date(record.event.startsAt) > now,
+    };
   }
 }

@@ -16,5 +16,14 @@ export function bookingRoutes(bookings: BookingService, tokens: TokenService): R
     res.status(201).json(bookings.book(req.auth!.userId, eventId, tickets));
   });
 
+  router.get('/bookings/me', requireLogin, (req, res) => {
+    res.json(bookings.listForUser(req.auth!.userId));
+  });
+
+  router.post('/bookings/:id/cancel', requireLogin, (req, res) => {
+    const bookingId = parseOrThrow(idSchema, req.params.id);
+    res.json(bookings.cancel(req.auth!.userId, bookingId));
+  });
+
   return router;
 }

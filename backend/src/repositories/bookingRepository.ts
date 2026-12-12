@@ -1,5 +1,5 @@
 import type { Database } from 'better-sqlite3';
-import type { Booking, BookingStatus } from '../domain/types.js';
+import type { BookingRecord, BookingStatus } from '../domain/types.js';
 
 interface BookingRow {
   id: number;
@@ -24,7 +24,7 @@ const SELECT_WITH_EVENT = `
   FROM bookings b
   JOIN events e ON e.id = b.event_id`;
 
-const toBooking = (row: BookingRow): Booking => ({
+const toBooking = (row: BookingRow): BookingRecord => ({
   id: row.id,
   userId: row.user_id,
   eventId: row.event_id,
@@ -57,18 +57,32 @@ export interface NewBooking {
 export class BookingRepository {
   constructor(private readonly db: Database) {}
 
-  create(booking: NewBooking): Booking {
+  create(booking: NewBooking): BookingRecord {
     const result = this.db
       .prepare(
         `INSERT INTO bookings (user_id, event_id, tickets, price_per_ticket, total_price, booked_at, status)
          VALUES (?, ?, ?, ?, ?, ?, 'confirmed')`,
       )
       .run(booking.userId, booking.eventId, booking.tickets, booking.pricePerTicket, booking.totalPrice, booking.bookedAt);
-    return this.findById(Number(result.lastInsertRowid)) as Booking;
+    return this.findById(Number(result.lastInsertRowid)) as BookingRecord;
   }
 
-  findById(id: number): Booking | undefined {
+  findById(id: number): BookingRecord | undefined {
     const row = this.db.prepare(`${SELECT_WITH_EVENT} WHERE b.id = ?`).get(id) as BookingRow | undefined;
     return row && toBooking(row);
+  }
+
+  /** The user's bookings, newest first (cancelled ones included). */
+  findByUser(userId: number): BookingRecord[] {
+    const rows = this.db
+      .prepare(`${SELECT_WITH_EVENT} WHERE b.user_id = ? ORDER BY b.booked_at DESC, b.id DESC`)
+      .all(userId) as BookingRow[];
+    return rows.map(toBooking);
+  }
+
+  markCancelled(id: number, cancelledAtIso: string): void {
+    this.db
+      .prepare("UPDATE bookings SET status = 'cancelled', cancelled_at = ? WHERE id = ?")
+      .run(cancelledAtIso, id);
   }
 }

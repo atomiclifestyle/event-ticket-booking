@@ -74,6 +74,11 @@ export class EventRepository {
     return result.changes > 0;
   }
 
+  /** Atomic increment, so concurrent bookings and top-ups cannot overwrite each other. */
+  addSeats(id: number, count: number): boolean {
+    return this.db.prepare('UPDATE events SET seats_available = seats_available + ? WHERE id = ?').run(count, id).changes > 0;
+  }
+
   /** Returns true when a row was removed. */
   delete(id: number): boolean {
     return this.db.prepare('DELETE FROM events WHERE id = ?').run(id).changes > 0;

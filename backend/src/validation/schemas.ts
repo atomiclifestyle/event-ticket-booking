@@ -99,3 +99,10 @@ export const bookTicketsSchema = z.object({
     .int('tickets must be a whole number of at least 1')
     .min(1, 'tickets must be a whole number of at least 1'),
 });
+
+export const addSeatsSchema = z.object({
+  seats: z
+    .number('seats must be a whole number of at least 1')
+    .int('seats must be a whole number of at least 1')
+    .min(1, 'seats must be a whole number of at least 1'),
+});

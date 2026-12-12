@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { EventService } from '../services/eventService.js';
 import type { TokenService } from '../services/tokenService.js';
-import { eventSearchSchema, idSchema, newEventSchema, updateEventSchema } from '../validation/schemas.js';
+import { addSeatsSchema, eventSearchSchema, idSchema, newEventSchema, updateEventSchema } from '../validation/schemas.js';
 import { authenticate, requireAdmin } from './authMiddleware.js';
 import { parseOrThrow } from './validate.js';
 
@@ -27,6 +27,12 @@ export function eventRoutes(events: EventService, tokens: TokenService): Router 
     const id = parseOrThrow(idSchema, req.params.id);
     const patch = parseOrThrow(updateEventSchema, req.body);
     res.json(events.update(id, patch));
+  });
+
+  router.post('/:id/add-seats', requireAdmin, (req, res) => {
+    const id = parseOrThrow(idSchema, req.params.id);
+    const { seats } = parseOrThrow(addSeatsSchema, req.body);
+    res.json(events.addSeats(id, seats));
   });
 
   router.delete('/:id', requireAdmin, (req, res) => {

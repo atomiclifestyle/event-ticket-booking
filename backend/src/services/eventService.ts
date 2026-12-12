@@ -30,6 +30,13 @@ export class EventService {
     return this.events.update(id, patch) as Event;
   }
 
+  addSeats(id: number, seats: number): Event {
+    if (!this.events.addSeats(id, seats)) {
+      throw new NotFoundError('Event not found');
+    }
+    return this.events.findById(id) as Event;
+  }
+
   delete(id: number): void {
     if (!this.events.delete(id)) {
       throw new NotFoundError('Event not found');

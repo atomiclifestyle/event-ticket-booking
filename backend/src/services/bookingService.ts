@@ -1,5 +1,6 @@
 import type { Clock } from '../clock.js';
 import type { Transaction } from '../db/transaction.js';
+import { hasStarted } from '../domain/eventRules.js';
 import { roundMoney } from '../domain/money.js';
 import type { Booking, BookingRecord } from '../domain/types.js';
 import { ConflictError, ForbiddenError, NotFoundError } from '../errors.js';
@@ -22,7 +23,7 @@ export class BookingService {
         throw new NotFoundError('Event not found');
       }
       const now = this.clock.now();
-      if (new Date(event.startsAt) <= now) {
+      if (hasStarted(event.startsAt, now)) {
         throw new ConflictError('This event has already started and can no longer be booked');
       }
       if (event.seatsAvailable === 0) {
@@ -63,7 +64,7 @@ export class BookingService {
         throw new ConflictError('This booking is already cancelled');
       }
       const now = this.clock.now();
-      if (new Date(booking.event.startsAt) <= now) {
+      if (hasStarted(booking.event.startsAt, now)) {
         throw new ConflictError('This event has already started, so the booking can no longer be cancelled');
       }
       this.bookings.markCancelled(booking.id, now.toISOString());
@@ -75,7 +76,7 @@ export class BookingService {
   private present(record: BookingRecord, now: Date): Booking {
     return {
       ...record,
-      cancellable: record.status === 'confirmed' && new Date(record.event.startsAt) > now,
+      cancellable: record.status === 'confirmed' && !hasStarted(record.event.startsAt, now),
     };
   }
 }

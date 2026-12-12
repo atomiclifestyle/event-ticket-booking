@@ -28,8 +28,7 @@ export function createApp({ db, jwtSecret, clock = systemClock, bcryptRounds }: 
   const users = new UserRepository(db);
   const tokens = new TokenService(jwtSecret);
   const auth = new AuthService(users, tokens, bcryptRounds);
-  const events = new EventService(new EventRepository(db));
-  void clock; // used by booking logic in later commits
+  const events = new EventService(new EventRepository(db), clock);
 
   const app = express();
   app.use(cors());

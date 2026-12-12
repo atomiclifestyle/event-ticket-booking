@@ -14,5 +14,9 @@ export function eventRoutes(events: EventService, tokens: TokenService): Router 
     res.status(201).json(events.create(input));
   });
 
+  router.get('/', (_req, res) => {
+    res.json(events.listUpcoming());
+  });
+
   return router;
 }

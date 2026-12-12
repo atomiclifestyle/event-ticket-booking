@@ -46,4 +46,12 @@ export class EventRepository {
     const row = this.db.prepare('SELECT * FROM events WHERE code = ?').get(code) as EventRow | undefined;
     return row && toEvent(row);
   }
+
+  /** Events that have not started yet, soonest first. `nowIso` is an ISO-8601 UTC timestamp. */
+  findUpcoming(nowIso: string): Event[] {
+    const rows = this.db
+      .prepare('SELECT * FROM events WHERE starts_at > ? ORDER BY starts_at ASC, id ASC')
+      .all(nowIso) as EventRow[];
+    return rows.map(toEvent);
+  }
 }

@@ -1,0 +1,18 @@
+import { Router } from 'express';
+import type { EventService } from '../services/eventService.js';
+import type { TokenService } from '../services/tokenService.js';
+import { newEventSchema } from '../validation/schemas.js';
+import { authenticate, requireAdmin } from './authMiddleware.js';
+import { parseOrThrow } from './validate.js';
+
+export function eventRoutes(events: EventService, tokens: TokenService): Router {
+  const router = Router();
+  router.use(authenticate(tokens));
+
+  router.post('/', requireAdmin, (req, res) => {
+    const input = parseOrThrow(newEventSchema, req.body);
+    res.status(201).json(events.create(input));
+  });
+
+  return router;
+}

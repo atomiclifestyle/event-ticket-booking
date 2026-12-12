@@ -14,3 +14,26 @@ export const loginSchema = z.object({
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
+
+const trimmedText = (field: string, max = 100) =>
+  z.string(`${field} is required`).trim().min(1, `${field} is required`).max(max);
+
+/** Offsets are mandatory so an event never depends on the server's local time zone. */
+const isoDateTime = z.iso
+  .datetime({ offset: true, error: 'startsAt must be an ISO-8601 date-time with a time zone' })
+  .transform((value) => new Date(value).toISOString());
+
+export const newEventSchema = z.object({
+  code: trimmedText('code', 30).transform((code) => code.toUpperCase()),
+  name: trimmedText('name', 150),
+  venue: trimmedText('venue', 150),
+  category: trimmedText('category', 50).transform((category) => category.toLowerCase()),
+  startsAt: isoDateTime,
+  price: z.number('price must be a number').min(0, 'price cannot be negative').finite(),
+  seatsAvailable: z
+    .number('seatsAvailable must be a number')
+    .int('seatsAvailable must be a whole number')
+    .min(0, 'seatsAvailable cannot be negative'),
+});
+
+export type NewEventInput = z.infer<typeof newEventSchema>;

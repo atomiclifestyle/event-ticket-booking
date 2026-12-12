@@ -5,8 +5,11 @@ import type { Clock } from './clock.js';
 import { systemClock } from './clock.js';
 import { authRoutes } from './http/authRoutes.js';
 import { errorHandler } from './http/errorHandler.js';
+import { EventRepository } from './repositories/eventRepository.js';
 import { UserRepository } from './repositories/userRepository.js';
+import { eventRoutes } from './http/eventRoutes.js';
 import { AuthService } from './services/authService.js';
+import { EventService } from './services/eventService.js';
 import { TokenService } from './services/tokenService.js';
 
 export interface AppDependencies {
@@ -25,12 +28,14 @@ export function createApp({ db, jwtSecret, clock = systemClock, bcryptRounds }: 
   const users = new UserRepository(db);
   const tokens = new TokenService(jwtSecret);
   const auth = new AuthService(users, tokens, bcryptRounds);
-  void clock; // used by event/booking services in later commits
+  const events = new EventService(new EventRepository(db));
+  void clock; // used by booking logic in later commits
 
   const app = express();
   app.use(cors());
   app.use(express.json());
   app.use('/api/auth', authRoutes(auth));
+  app.use('/api/events', eventRoutes(events, tokens));
   app.use(errorHandler);
   return app;
 }

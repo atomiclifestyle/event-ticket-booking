@@ -35,7 +35,7 @@ export function createTestContext(): TestContext {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ticketing-test-'));
   const db = openDatabase(path.join(dir, 'test.db'));
   const clock = new FakeClock(NOW);
-  const app = createApp({ db, clock, jwtSecret: 'test-secret' });
+  const app = createApp({ db, clock, jwtSecret: 'test-secret', bcryptRounds: 4 });
   return {
     app,
     db,

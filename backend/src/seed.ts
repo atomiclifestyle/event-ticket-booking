@@ -1,7 +1,3 @@
-/**
- * Populates a development database with an admin, a demo user and sample events.
- * Usage: npm run seed   (safe to re-run; existing rows are left alone)
- */
 import bcrypt from 'bcryptjs';
 import { loadConfig } from './config.js';
 import { openDatabase } from './db/database.js';

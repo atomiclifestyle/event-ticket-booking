@@ -6,7 +6,6 @@ export interface Config {
   jwtSecret: string;
 }
 
-/** Reads configuration from the environment with development-friendly defaults. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     port: Number(env.PORT ?? 4000),

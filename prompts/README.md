@@ -1,4 +1,3 @@
 # AI chat history
 
-> **TODO before submitting:** place the exported chat history of every AI session used on this
-> project in this folder, exactly as the tool exports it (unedited). Delete this note afterwards.
+https://claude.ai/share/cf7ad7f9-f16d-4754-b924-7393bd823b6b

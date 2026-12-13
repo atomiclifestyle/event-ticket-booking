@@ -1,7 +1,3 @@
-/**
- * Application errors carry the HTTP status they should map to, so services can
- * stay free of Express concerns while the error handler stays generic.
- */
 export class AppError extends Error {
   constructor(
     public readonly status: number,

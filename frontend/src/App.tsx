@@ -8,7 +8,6 @@ import { AuthPage } from './pages/AuthPage';
 import { BookingsPage } from './pages/BookingsPage';
 import { EventsPage } from './pages/EventsPage';
 
-/** Sends anonymous visitors to /login and remembers where they were headed. */
 function RequireAuth({ children, admin = false }: { children: ReactElement; admin?: boolean }) {
   const { user } = useAuth();
   const location = useLocation();

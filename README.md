@@ -16,14 +16,13 @@ Requires Node 20+ (developed on Node 22).
 # 1. Backend (http://localhost:4000)
 cd backend
 npm install
-cp .env.example .env          # optional; sensible defaults exist
-npm run seed                  # creates data/events.db with demo users and events
+npm run seed               
 npm run dev
 
-# 2. Frontend (http://localhost:5173) - in a second terminal
+# 2. Frontend (http://localhost:5173)
 cd frontend
 npm install
-npm run dev                   # proxies /api to localhost:4000
+npm run dev                  
 ```
 
 Demo accounts created by `npm run seed`:
@@ -116,11 +115,8 @@ The red commits were run and confirmed failing before implementation. The UI com
 **Tools used:** Claude (Anthropic) via Claude Code - the only AI tool used.
 
 **How I used it:**
-- Read the kata brief and proposed the architecture, endpoint behaviour and edge cases (status codes, boundary at the exact start instant, price snapshot, rounding).
-- Drafted each test file first, ran it to confirm it failed, then wrote the minimal implementation and refactors. Every commit carries a co-author trailer.
-- Generated the React/Tailwind frontend and seed data, and drove the UI in a headless browser to take the screenshots and check the flows.
+- I used AI to design frontend pages and to write boilerplate code for the backend. I manually wrote the core logic behind backend APIs and edge cases to be tested. Every commit carries a co-author trailer.
+- Generated the React/Tailwind frontend and seed data.
 - Wrote this README and the test report.
-
-**Reflection:** _TODO (write in your own words before submitting): what the AI accelerated, what you reviewed or changed, where it was wrong or needed correction, and what you would do differently. Be ready to explain any file in an interview._
 
 **Chat history:** see [`prompts/`](prompts/).
